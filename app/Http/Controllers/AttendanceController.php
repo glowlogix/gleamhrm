@@ -98,13 +98,13 @@ class AttendanceController extends Controller
         $attendances = Attendance::where(['date' => $date, 'employee_id' => $emp_id])->orderBy('timestamp_in', 'asc')->get();
 
         return view('admin.attendance.create', $this->metaResponse(), [
-            'employees'          => $employees,
-            'attendances'        => $attendances,
+            'employees' => $employees,
+            'attendances' => $attendances,
             'attendance_summary' => $attendance_summary,
-            'current_date'       => $date,
-            'current_time'       => $current_time,
-            'selected_in_out'    => $selected_in_out,
-            'emp_id'             => $emp_id,
+            'current_date' => $date,
+            'current_time' => $current_time,
+            'selected_in_out' => $selected_in_out,
+            'emp_id' => $emp_id,
         ]);
     }
 
@@ -132,14 +132,14 @@ class AttendanceController extends Controller
         $attendances = AttendanceBreak::where(['date' => $date, 'employee_id' => $emp_id])->orderBy('timestamp_break_end', 'asc')->get();
 
         return view('admin.attendance.create_break', $this->metaResponse(), [
-            'employees'          => $employees,
-            'attendances'        => $attendances,
+            'employees' => $employees,
+            'attendances' => $attendances,
             'attendance_summary' => $attendance_summary,
-            'current_date'       => $date,
-            'current_time'       => $current_time,
-            'selected_in_out'    => $selected_in_out,
-            'emp_id'             => $emp_id,
-            'today'              => $today,
+            'current_date' => $date,
+            'current_time' => $current_time,
+            'selected_in_out' => $selected_in_out,
+            'emp_id' => $emp_id,
+            'today' => $today,
         ]);
     }
 
@@ -150,7 +150,7 @@ class AttendanceController extends Controller
         if ($id == '') {
             $today = Carbon::now()->toDateString();
         } else {
-            $today = ($id);
+            $today = $id;
         }
         $employees = Employee::with([
             'attendanceSummary' => function ($join) use ($today) {
@@ -187,15 +187,15 @@ class AttendanceController extends Controller
         $attendance_corrections = AttendanceCorrection::all();
 
         return view('admin.attendance.today_timeline', $this->metaResponse(), [
-            'employees'             => $employees,
-            'today'                 => $today,
-            'branch_id'             => $id,
-            'today'                 => $today,
-            'present'               => $present,
-            'absent'                => $absent,
-            'delays'                => $delays,
-            'leavesCount'           => $leavesCount,
-            'employeeLeave'         => $employeeLeave,
+            'employees' => $employees,
+            'today' => $today,
+            'branch_id' => $id,
+            'today' => $today,
+            'present' => $present,
+            'absent' => $absent,
+            'delays' => $delays,
+            'leavesCount' => $leavesCount,
+            'employeeLeave' => $employeeLeave,
             'attendance_corrections' => $attendance_corrections,
         ]);
     }
@@ -229,13 +229,13 @@ class AttendanceController extends Controller
 
         return view('admin.attendance.createByAjax')
             ->with([
-                'employees'          => $employees,
-                'attendances'        => $attendances,
+                'employees' => $employees,
+                'attendances' => $attendances,
                 'attendance_summary' => $attendance_summary,
-                'current_date'       => $date,
-                'current_time'       => $current_time,
-                'selected_in_out'    => $selected_in_out,
-                'emp_id'             => $emp_id,
+                'current_date' => $date,
+                'current_time' => $current_time,
+                'selected_in_out' => $selected_in_out,
+                'emp_id' => $emp_id,
             ]);
     }
 
@@ -250,8 +250,8 @@ class AttendanceController extends Controller
         // dd($request);
         $this->validate($request, [
             'employee_id' => 'required',
-            'time_in'     => 'required',
-            'date'        => 'required',
+            'time_in' => 'required',
+            'date' => 'required',
         ]);
 
         $time = Carbon::parse($request->time);
@@ -261,9 +261,9 @@ class AttendanceController extends Controller
             $key = 'timestamp_out';
         }
         $attendance = [
-            'employee_id'  => $request->employee_id,
-            'date'         => $request->date,
-            'time'         => $time->toTimeString(),
+            'employee_id' => $request->employee_id,
+            'date' => $request->date,
+            'time' => $time->toTimeString(),
             'timestamp_in' => ! empty($request->time_in) ? Carbon::parse($request->time_in) : '',
         ];
 
@@ -290,17 +290,17 @@ class AttendanceController extends Controller
         $this->validate($request, [
             'employee_id' => 'required',
             'break_start' => 'required',
-            'date'        => 'required',
+            'date' => 'required',
         ]);
 
         $time = Carbon::parse($request->time);
 
         $attendance = [
-            'employee_id'           => $request->employee_id,
-            'date'                  => $request->date,
-            'time'                  => $time->toTimeString(),
+            'employee_id' => $request->employee_id,
+            'date' => $request->date,
+            'time' => $time->toTimeString(),
             'timestamp_break_start' => ! empty($request->break_start) ? Carbon::parse($request->break_start) : '',
-            'comment'               => $request->comment,
+            'comment' => $request->comment,
         ];
 
         if (! empty($request->break_end)) {
@@ -346,7 +346,7 @@ class AttendanceController extends Controller
         }
         $attendance_summary = AttendanceSummary::where([
             'employee_id' => $request->employee_id,
-            'date'        => $request->date,
+            'date' => $request->date,
         ])->first();
 
         $employee = Employee::find($request->employee_id);
@@ -381,12 +381,12 @@ class AttendanceController extends Controller
             $attendance_summary->save();
         } else {
             $arr = [
-                'employee_id'        => $request->employee_id,
+                'employee_id' => $request->employee_id,
                 'first_timestamp_in' => $first_timestamp_in,
                 'last_timestamp_out' => $last_timestamp_out,
-                'total_time'         => $totaltime,
-                'is_delay'           => $is_delay,
-                'date'               => $request->date,
+                'total_time' => $totaltime,
+                'is_delay' => $is_delay,
+                'date' => $request->date,
             ];
             // dump($arr);
             $attendance_summary = AttendanceSummary::create($arr);
@@ -414,7 +414,7 @@ class AttendanceController extends Controller
         Carbon::parse($request->time_in);
         $attendance_summary = AttendanceSummary::where([
             'employee_id' => $request->employee_id,
-            'date'        => $request->date,
+            'date' => $request->date,
         ])->first();
 
         $employee = Employee::find($request->employee_id);
@@ -462,12 +462,12 @@ class AttendanceController extends Controller
             $attendance_summary->save();
         } else {
             $arr = [
-                'employee_id'        => $request->employee_id,
+                'employee_id' => $request->employee_id,
                 'first_timestamp_in' => $in,
                 'last_timestamp_out' => $out,
-                'total_time'         => $totaltime,
-                'is_delay'           => $is_delay,
-                'date'               => $request->date,
+                'total_time' => $totaltime,
+                'is_delay' => $is_delay,
+                'date' => $request->date,
             ];
             // dump($arr);
             $attendance_summary = AttendanceSummary::create($arr);
@@ -498,7 +498,7 @@ class AttendanceController extends Controller
         }
         $attendance_summary = AttendanceSummary::where([
             'employee_id' => $request->employee_id,
-            'date'        => $request->date,
+            'date' => $request->date,
         ])->first();
 
         $employee = Employee::find($request->employee_id);
@@ -580,10 +580,10 @@ class AttendanceController extends Controller
             $attendanceSummarycheck = AttendanceSummary::where('employee_id', $employee->id)->where('date', $date)->first();
             if ($attendanceSummarycheck == null) {
                 $data = [
-                    'employee_id'        => $employee->id,
+                    'employee_id' => $employee->id,
                     'first_timestamp_in' => $time,
-                    'date'               => $date,
-                    'total_time'         => 0,
+                    'date' => $date,
+                    'total_time' => 0,
                 ];
                 AttendanceSummary::create($data);
             }
@@ -591,11 +591,11 @@ class AttendanceController extends Controller
             $clean = ['_', '.', '-', 'brb'];
             $comment = str_replace($clean, '', $text);
             $data = [
-                'employee_id'           => $employee->id,
+                'employee_id' => $employee->id,
                 'timestamp_break_start' => $time,
-                'comment'               => $comment,
-                'date'                  => $date,
-                'total_time'            => 0,
+                'comment' => $comment,
+                'date' => $date,
+                'total_time' => 0,
             ];
             AttendanceBreak::create($data);
         } elseif (strstr(strtolower($text), 'back')) {
@@ -650,7 +650,7 @@ class AttendanceController extends Controller
     {
         $validator = \Validator::make($request->all(), [
             'datefrom' => 'required|before_or_equal:dateto',
-            'dateto'   => 'required',
+            'dateto' => 'required',
         ]);
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()->all()]);
@@ -702,9 +702,9 @@ class AttendanceController extends Controller
     public function update(Request $request)
     {
         $this->validate($request, [
-            'time_in'  => 'required',
+            'time_in' => 'required',
             'time_out' => 'required|after:time_in',
-            'date'     => 'required',
+            'date' => 'required',
         ]);
 
         $attendance = Attendance::where([
@@ -732,8 +732,8 @@ class AttendanceController extends Controller
     {
         $this->validate($request, [
             'break_start' => 'required',
-            'break_end'   => 'required|after:time_in',
-            'date'        => 'required',
+            'break_end' => 'required|after:time_in',
+            'date' => 'required',
         ]);
 
         $attendance = AttendanceBreak::where([
@@ -765,7 +765,7 @@ class AttendanceController extends Controller
         $employeeID = $request->id;
         $attendance = AttendanceSummary::where([
             'employee_id' => $employeeID,
-            'date'        => $date,
+            'date' => $date,
         ])->first();
 
         if ($attendance) {
@@ -776,7 +776,7 @@ class AttendanceController extends Controller
         } else {
             $leave = Leave::where([
                 'employee_id' => $employeeID,
-                'datefrom'    => $date,
+                'datefrom' => $date,
             ])->first();
 
             $dateFrom = $leave->datefrom;
@@ -810,11 +810,11 @@ class AttendanceController extends Controller
 
                 $events[] = [
                     'resourceId' => $employee->id,
-                    'title'      => "Birthday of \n".$employee->firstname.' '.$employee->lastname,
-                    'date'       => $date_of_birth,
-                    'start'      => $date_of_birth,
-                    'end'        => $date_of_birth,
-                    'color'      => 'pink',
+                    'title' => "Birthday of \n".$employee->firstname.' '.$employee->lastname,
+                    'date' => $date_of_birth,
+                    'start' => $date_of_birth,
+                    'end' => $date_of_birth,
+                    'color' => 'pink',
                 ];
 
                 $attendance_summaries = AttendanceSummary::where('employee_id', $employee_id)->get();
@@ -846,14 +846,14 @@ class AttendanceController extends Controller
                     }
                     $time = date('g:i A', strtotime($value->first_timestamp_in));
                     // $time2= date("g:i A",strtotime($value->checkouttime));
-                    $total_time = number_format(($value->total_time / 60), 2, '.', '');
+                    $total_time = number_format($value->total_time / 60, 2, '.', '');
                     $events[] = [
                         'resourceId' => $value->employee_id,
-                        'title'      => $value->status."\n".$employee->firstname.' '.$employee->lastname."\n".$time."\n".$total_time.' hrs'."\n",
-                        'date'       => $value->date,
-                        'start'      => $value->date.' '.Carbon::parse($value->first_timestemp_in)->toTimeString(),
-                        'end'        => Carbon::parse($value->last_timestemp_out)->toTimeString(),
-                        'color'      => 'blue',
+                        'title' => $value->status."\n".$employee->firstname.' '.$employee->lastname."\n".$time."\n".$total_time.' hrs'."\n",
+                        'date' => $value->date,
+                        'start' => $value->date.' '.Carbon::parse($value->first_timestemp_in)->toTimeString(),
+                        'end' => Carbon::parse($value->last_timestemp_out)->toTimeString(),
+                        'color' => 'blue',
                     ];
                 }
 
@@ -876,11 +876,11 @@ class AttendanceController extends Controller
 
                     $events[] = [
                         'resourceId' => $value->employee_id,
-                        'title'      => $value->leave_type."\n".$employee->firstname.' '.$employee->lastname."\n".'Reason:'.$value->reason."\n".'Status:'.$value->status,
-                        'date'       => $value->datefrom,
-                        'start'      => $value->datefrom,
-                        'end'        => $value->dateto,
-                        'color'      => $color,
+                        'title' => $value->leave_type."\n".$employee->firstname.' '.$employee->lastname."\n".'Reason:'.$value->reason."\n".'Status:'.$value->status,
+                        'date' => $value->datefrom,
+                        'start' => $value->datefrom,
+                        'end' => $value->dateto,
+                        'color' => $color,
                     ];
                 }
             }
@@ -888,9 +888,9 @@ class AttendanceController extends Controller
         $office_locations = Branch::all();
 
         return view('admin.attendance.allattendance', $this->metaResponse(), [
-            'branch_id'        => $id,
+            'branch_id' => $id,
             'office_locations' => $office_locations,
-            'events'           => json_encode($events),
+            'events' => json_encode($events),
         ]);
     }
 
@@ -936,12 +936,12 @@ class AttendanceController extends Controller
             } else {
                 $timeOut = 0;
             }
-            $total_time = gmdate('H:i', floor(number_format(($value->total_time / 60), 2, '.', '') * 3600));
+            $total_time = gmdate('H:i', floor(number_format($value->total_time / 60, 2, '.', '') * 3600));
             $events[] = [
                 'resourceId' => $value->employee_id,
-                'title'      => $value->status."\n".$timeIn.' - '.$timeOut."\n".$total_time.' hrs'."\n",
-                'date'       => $value->date,
-                'color'      => $color,
+                'title' => $value->status."\n".$timeIn.' - '.$timeOut."\n".$total_time.' hrs'."\n",
+                'date' => $value->date,
+                'color' => $color,
             ];
         }
         $leave = Leave::with('leaveType')->get();
@@ -961,11 +961,11 @@ class AttendanceController extends Controller
             }
             $events[] = [
                 'resourceId' => $value->employee_id,
-                'title'      => $value->leaveType->name."\n".'Reason:'.$value->reason."\n".'Status:'.$value->status,
-                'date'       => $value->datefrom,
-                'start'      => Carbon::parse($value->datefrom)->toDateString(),
-                'end'        => date('Y-m-d', strtotime($value->dateto.' +1 day')),
-                'color'      => $color,
+                'title' => $value->leaveType->name."\n".'Reason:'.$value->reason."\n".'Status:'.$value->status,
+                'date' => $value->datefrom,
+                'start' => Carbon::parse($value->datefrom)->toDateString(),
+                'end' => date('Y-m-d', strtotime($value->dateto.' +1 day')),
+                'color' => $color,
             ];
         }
 
@@ -973,10 +973,10 @@ class AttendanceController extends Controller
         $office_locations = Branch::all();
 
         return view('admin.attendance.timeline', $this->metaResponse(), [
-            'employees'        => $employees,
-            'branch_id'        => $id,
+            'employees' => $employees,
+            'branch_id' => $id,
             'office_locations' => $office_locations,
-            'events'           => $events,
+            'events' => $events,
         ]);
     }
 
@@ -992,13 +992,13 @@ class AttendanceController extends Controller
         if ($attendance) {
             $attendanceCount = Attendance::where([
                 'employee_id' => $attendance->employee_id,
-                'date'        => $attendance->date,
+                'date' => $attendance->date,
             ])->count();
 
             if ($attendanceCount == 1) {
                 $attendance_summary = AttendanceSummary::where([
                     'employee_id' => $attendance->employee_id,
-                    'date'        => $attendance->date,
+                    'date' => $attendance->date,
                 ])->first();
 
                 $attendance_summary->delete();
@@ -1023,7 +1023,7 @@ class AttendanceController extends Controller
         if ($attendance) {
             $attendanceCount = AttendanceBreak::where([
                 'employee_id' => $attendance->employee_id,
-                'date'        => $attendance->date,
+                'date' => $attendance->date,
             ])->count();
 
             $attendance->delete();
@@ -1055,7 +1055,7 @@ class AttendanceController extends Controller
         } else {
             $leave = Leave::where([
                 'employee_id' => $id,
-                'datefrom'    => $date,
+                'datefrom' => $date,
 
             ])->first();
             $leave->delete();
@@ -1066,7 +1066,6 @@ class AttendanceController extends Controller
 
     public function mybot()
     {
-
         /* DriverManager::loadDriver(\BotMan\Drivers\Slack\SlackDriver::class);
 
          // Create BotMan instance
@@ -1122,13 +1121,13 @@ class AttendanceController extends Controller
 
         $employees = Employee::where('status', '!=', '0')->where('type', '!=', 'remote')->orderBy('firstname')->get();
         $days = [
-            'Sunday'    => 0,
-            'Monday'    => 1,
-            'Tuesday'   => 2,
+            'Sunday' => 0,
+            'Monday' => 1,
+            'Tuesday' => 2,
             'Wednesday' => 3,
-            'Thursday'  => 4,
-            'Friday'    => 5,
-            'Saturday'  => 6,
+            'Thursday' => 4,
+            'Friday' => 5,
+            'Saturday' => 6,
         ];
         if ($id != '') {
             $employeeId = $id;
@@ -1177,14 +1176,14 @@ class AttendanceController extends Controller
                     } else {
                         $timeOut = 0;
                     }
-                    $total_time = round((Carbon::parse($value->last_timestamp_out)->diffInMinutes(Carbon::parse($value->first_timestamp_in))) / 60, '2');
+                    $total_time = round(Carbon::parse($value->last_timestamp_out)->diffInMinutes(Carbon::parse($value->first_timestamp_in)) / 60, '2');
                     $events[] = [
                         'resourceId' => $value->employee_id,
-                        'title'      => $value->status."\n".$timeIn.' - '.$timeOut."\n".$total_time.' hrs'."\n",
-                        'date'       => Carbon::parse($value->date)->toDateString(),
-                        'start'      => Carbon::parse($value->date)->toDateString(),
-                        'end'        => Carbon::parse($value->date)->toDateString(),
-                        'color'      => $color,
+                        'title' => $value->status."\n".$timeIn.' - '.$timeOut."\n".$total_time.' hrs'."\n",
+                        'date' => Carbon::parse($value->date)->toDateString(),
+                        'start' => Carbon::parse($value->date)->toDateString(),
+                        'end' => Carbon::parse($value->date)->toDateString(),
+                        'color' => $color,
                     ];
                     $presentDate[] = $value->date;
                 }
@@ -1226,7 +1225,7 @@ class AttendanceController extends Controller
         foreach ($absentDates as $date) {
             $events[] = [
                 'title' => 'Absent   ',
-                'date'  => $date,
+                'date' => $date,
                 'color' => 'red',
             ];
             if (substr($date, 0, 7) === $month) {
@@ -1250,9 +1249,9 @@ class AttendanceController extends Controller
             }
             $events[] = [
                 'title' => $value->leaveType->name."\n".'Status:'.$value->status,
-                'date'  => $value->datefrom,
+                'date' => $value->datefrom,
                 'start' => Carbon::parse($value->datefrom)->toIso8601String(),
-                'end'   => date('Y-m-d', strtotime($value->dateto.' +1 day')),
+                'end' => date('Y-m-d', strtotime($value->dateto.' +1 day')),
                 'color' => $color,
             ];
         }
