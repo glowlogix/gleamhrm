@@ -23,7 +23,7 @@ class AttendanceCalendar
 
         for ($day = $start; $day <= $end; $day = $day->modify('+1 day')) {
             $date = $day->format('Y-m-d');
-            if (!isset($excluded[$date]) && !in_array($day->format('l'), $weekend, true)) {
+            if (! isset($excluded[$date]) && ! in_array($day->format('l'), $weekend, true)) {
                 yield $date;
             }
         }
