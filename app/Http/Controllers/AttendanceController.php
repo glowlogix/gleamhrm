@@ -8,12 +8,12 @@ use App\AttendanceCorrection;
 use App\AttendanceSummary;
 use App\Branch;
 use App\Employee;
+use App\Helpers\AttendanceCalendar;
 use App\Leave;
 use App\OrganizationHierarchy;
 use App\Traits\MetaTrait;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
-use DateTime;
 use DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -1142,7 +1142,7 @@ class AttendanceController extends Controller
         $currentMonth = date('m');
         $events = [];
         $presentDate = [];
-        $branchWeekend = json_decode(Branch::find($employee->branch_id)->weekend);
+        $branchWeekend = json_decode(Branch::find($employee->branch_id)->weekend, true) ?? [];
         //For Dow
         if ($attendance_summaries->count() > 0) {
             foreach ($attendance_summaries as $key => $value) {
@@ -1217,34 +1217,22 @@ class AttendanceController extends Controller
                 $leaveCount[] = $leavecnt;
             }
         }
-        $JoiningDate = Employee::where('id', $employeeId)->first();
-        $periods[] = CarbonPeriod::create($JoiningDate->joining_date, Carbon::now()->toDateString());
-        $absentDates = [];
-        foreach ($periods as $period) {
-            foreach ($period as $dates) {
-                $absentDates[] = $dates->format('Y-m-d');
-            }
-        }
+        // Count the same absent days shown on the calendar, for this month only.
+        $absent = 0;
+        $month = substr($today, 0, 7);
+        $absentDates = AttendanceCalendar::absentDates(
+            $employee->joining_date, $today, $presentDate, $leaveDate, $branchWeekend
+        );
         foreach ($absentDates as $date) {
-            if (! in_array($date, $presentDate) && in_array(Carbon::parse($date)->format('l'), $branchWeekend) == false && in_array(Carbon::parse($date)->toDateString(), $leaveDate) == false) {
-                $events[] = [
-                    'title' => 'Absent   ',
-                    'date'  => Carbon::parse($date)->toDateString(),
-                    'color' => 'red',
-                ];
+            $events[] = [
+                'title' => 'Absent   ',
+                'date'  => $date,
+                'color' => 'red',
+            ];
+            if (substr($date, 0, 7) === $month) {
+                $absent++;
             }
         }
-        //For Absent Event
-        $till_date = new DateTime();
-        $absent = [];
-        for ($i = 1; $i <= $till_date->format('d'); $i++) {
-            $now = Carbon::now();
-            $date = Carbon::parse($i.'-'.$now->month.'-'.$now->year)->toDateString();
-            if (! in_array($date, $presentDate) && in_array(Carbon::parse($date)->format('l'), $branchWeekend) == false && in_array(Carbon::parse($date)->toDateString(), $leaveDate) == false) {
-                $absent[] = '';
-            }
-        }
-        $AbsentCount = count($absent);
         $leave = Leave::with('leaveType')->where('employee_id', $employee->id)->get();
         foreach ($leave as $key => $value) {
             $color = '';
@@ -1277,7 +1265,6 @@ class AttendanceController extends Controller
         }
 
         //Average Attendance
-        $absent = $AbsentCount;
         $present = AttendanceSummary::where('employee_id', $employee->id)->where('status', 'present')->whereRaw('MONTH(first_timestamp_in) = ?', [$currentMonth])->count();
         $totalAttendance = AttendanceSummary::where('employee_id', $employee->id)->whereRaw('MONTH(date) = ?', [$currentMonth])->count() + $absent;
         if ($totalAttendance != 0) {
